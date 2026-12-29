@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<title>Meter Reader · Layout</title>
+<style>
+body{margin:2em auto;max-width:760px;padding:0 16px;background:#111719;color:#e2edef;font:16px/1.5 system-ui}
+button,input::file-selector-button{border:0;border-radius:20px;background:#67d3f6;color:#082330;padding:10px 16px;margin:6px;cursor:pointer}
+button:disabled{opacity:.4}canvas{display:block;width:100%;height:auto;cursor:crosshair;background:#23343a;border-radius:14px}output{display:block;color:#70e1c4;font-weight:600;margin:14px 0}
+#language{float:right}small{display:block;color:#b1c8cc;margin:12px 0}
+canvas{touch-action:none;outline-offset:3px;cursor:default}
+canvas:focus-visible,button:focus-visible{outline:2px solid #67d3f6}
+.actions,#slots{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.actions button,#slots button{margin:0;font:inherit;font-size:14px}
+.actions{margin-top:12px}
+.actions button:not(#save),#slots button{background:#23343a;color:#daeff6}
+#slots{margin:10px 0}
+#slots button{flex:1;padding:6px 4px;min-width:32px;border:1px dashed #7b909a}
+#slots .placed{border:1px solid currentColor;color:#53ffab}
+#slots .placed:nth-child(n+6){color:#ffe572}
+#slots [aria-pressed=true]{background:#e2edef;color:#10212a;border:1px solid white}
+#save{margin-left:auto}
+#remove:not(:disabled){color:#ffb4a9}
+#warning{color:#ffd590;margin:5px 0}
+#selection{margin-left:auto;color:#d9e8ef;font-size:14px}
+output{margin:6px 0}
+button:disabled{cursor:default}
+
+body{max-width:1220px;margin:18px auto}
+h1{font-size:25px;margin:0}#info{margin:8px 0 16px}
+main{display:grid;grid-template-columns:1.26fr 1fr;gap:22px;align-items:start}
+section,aside{min-width:0}aside{background:#192327;border:1px solid #334347;border-radius:16px;padding:18px}
+#value{font-size:clamp(28px,3vw,42px);line-height:1.3;font-variant-numeric:tabular-nums;color:#8ce5ce}
+#state{min-height:44px;margin:8px 0;color:#d9e8ef;font-size:15px}
+#control{width:100%;display:block;border-radius:10px;max-height:46vh;object-fit:contain;background:#101718}
+#control[hidden]{display:none}
+#saveProfile{width:100%;margin:12px 0 0;font-weight:600;font-size:15px}
+#confirm{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:15px}
+#confirm input{width:20px;height:20px;accent-color:#67d3f6;flex-shrink:0}
+#warning:empty{display:none}
+#slots button{min-width:31px;white-space:nowrap}#slots button:nth-child(n+6){flex:1.6;min-width:48px}
+#slots .next:not([aria-pressed=true]){border-color:#67d3f6;color:#67d3f6;background:#193a49}
+#selection{font-variant-numeric:tabular-nums}
+a{color:#67d3f6}input[type=file]{max-width:100%}
+#flip{margin:6px 0}#retry{margin:6px 0}
+@media(max-width:900px){main{grid-template-columns:1fr}body{max-width:690px}#slots{gap:4px}#slots button{font-size:13px}#slots button:nth-child(n+6){min-width:52px}}
+@media(max-width:530px){#slots{display:grid;grid-template-columns:repeat(20,1fr)}#slots button{grid-column:span 4}#slots button:nth-child(n+6){grid-column:span 5}.actions button{padding:9px}#save{margin:0}}
+</style>
+<button id="language">English</button>
+<h1>Meter Reader</h1>
+<p id="info"></p>
+<main><section>
+<input id="photo" type="file" accept="image/jpeg">
+<div class="actions"><output id="step" aria-live="polite"></output><span id="selection"></span></div>
+<div id="slots"></div>
+<canvas id="area" width="640" height="480" tabindex="0" aria-describedby="hint"></canvas>
+<div id="warning" role="status"></div>
+<button id="flip" hidden></button>
+<div class="actions">
+<button disabled id="remove"></button><button disabled id="undo"></button>
+<button disabled id="clear"></button><button disabled id="save"></button>
+</div>
+<small id="hint"></small>
+</section>
+<aside>
+<strong id="heading"></strong>
+<output id="value" aria-live="polite">—</output>
+<div id="state" role="status"></div>
+<a id="launch" hidden href="http://127.0.0.1:8766/"></a>
+<button id="retry" hidden></button>
+<img id="control" hidden alt="Kontrollbild">
+<label id="confirm"><input type="checkbox" disabled id="checked"><span id="confirmText"></span></label>
+<button id="saveProfile" disabled></button>
+<small id="profileHint"></small>
+</aside></main>
+<small id="privacy"></small>
+<script>
+const el=id=>document.getElementById(id)
+const canvas=el('area'),ctx=canvas.getContext('2d')
+let en=location.hash==='#en',points=Array(9).fill(null),image=null,error=false,version=0
+let selected=-1,drag=null,historyStack=[]
+const localEditor=location.origin==='http://127.0.0.1:8766'
+let photoFile=null,previewKey='',previewTimer,output=null,request=null,phase='empty'
+const label=i=>i<5?'Z'+(i+1):[100,10,1,en?'0.1':'0,1'][i-5]+' L'
+const names=i=>i<5?(en?'Wheel ':'Rolle ')+(i+1):(en?'Pointer pivot · ':'Zeigermitte · ')+[100,10,1,en?'0.1':'0,1'][i-5]+' L'
+const slots=points.map((_,i)=>{
+ const b=document.createElement('button')
+ b.textContent=i+1
+ b.onclick=()=>{if(!drag){selected=i;canvas.focus({preventScroll:true});draw()}}
+ el('slots').append(b)
+ return b
+})
+function labels(){
+ el('language').textContent=en?'Deutsch':'English'
+ document.documentElement.lang=en?'en':'de'
+ el('info').textContent=en?'Heitland M100 · Choose a 640 × 480 JPEG. Mark Z1–Z5 from left to right, then the red pivots from the top right to the bottom left.':'Heitland M100 · JPEG mit 640 × 480 Pixeln wählen. Z1–Z5 von links nach rechts markieren, dann die roten Drehpunkte von rechts oben nach links unten.'
+ el('privacy').textContent=localEditor?(en?'The photo is processed in memory on this PC. Both JSON exports contain geometry only.':'Das Foto wird auf diesem PC im Arbeitsspeicher ausgewertet. Beide JSON-Dateien enthalten nur Geometriedaten.'):(en?'Offline sketch mode. No image is transmitted.':'Offline-Skizzenmodus. Kein Bild wird übertragen.')
+ el('heading').textContent=en?'Detected reading':'Erkannter Zählerstand'
+ el('confirmText').textContent=en?'I checked the reading and the overlay against the photo.':'Ich habe Zählerstand und Kontrollbild mit dem Foto verglichen.'
+ el('saveProfile').textContent=en?'Save M100 test profile':'M100-Testprofil speichern'
+ el('profileHint').textContent=en?'The profile uses the M100 calibration plane. Saving it does not change Home Assistant.':'Das Profil enthält die umgerechneten M100-Punkte. Speichern ändert nichts an Home Assistant.'
+ el('control').alt=en?'Annotated meter image':'Kontrollbild'
+ el('flip').textContent=en?'Reverse dial order':'Zeigerreihenfolge umkehren'
+ el('retry').textContent=en?'Retry':'Erneut prüfen'
+ el('launch').textContent=en?'Open local preview':'Lokale Vorschau öffnen'
+ el('undo').textContent=en?'Undo':'Rückgängig'
+ el('remove').textContent=en?'Delete point':'Punkt löschen'
+ el('clear').textContent=en?'Clear all':'Alle löschen'
+ el('hint').textContent=en?'Drag a circle or its label to move it. Use arrow keys for one-pixel steps. Delete removes the selected point. Click an empty number to place it again.':'Kreis oder Beschriftung greifen und ziehen. Pfeiltasten verschieben um einen Pixel. Entf löscht den ausgewählten Punkt. Eine freie Nummer anklicken, um sie neu zu setzen.'
+ canvas.setAttribute('aria-label',en?'Meter photo with editable points':'Zählerfoto mit verschiebbaren Punkten')
+ el('save').textContent=localEditor?(en?'Export raw points':'Rohpunkte exportieren'):(en?'Save sketch':'Skizze speichern')
+ draw()
+}
+function nextSlot(){
+ return selected>=0&&!points[selected]?selected:points.indexOf(null)
+}
+function orderWrong(){
+ const dials=points.slice(5).filter(Boolean)
+ return dials.some(([x],i)=>i&&dials[i-1][0]<=x)
+}
+function problem(){
+ if(localEditor&&orderWrong())return en?'Check the M100 dials from right to left: 100 L, 10 L, 1 L, 0.1 L.':'M100-Zeiger von rechts nach links prüfen · 100 L, 10 L, 1 L, 0,1 L.'
+
+ const wheels=points.slice(0,5).filter(Boolean)
+ if(wheels.some(([x],i)=>i&&wheels[i-1][0]>=x))return en?'Move wheels 1–5 into left-to-right order.':'Rollen 1–5 von links nach rechts anordnen.'
+ for(let i=0;i<9;i++){
+  if(!points[i])continue
+  const [x,y]=points[i]
+  for(let j=0;j<i;j++){
+   const p=points[j]
+   if(p&&Math.hypot(x-p[0],y-p[1])<5)return (en?'Separate points ':'Punkte weiter auseinanderziehen · ')+(j+1)+' / '+(i+1)
+  }
+ }
+ return ''
+}
+function badge([x,y],i){
+ const width=i<5?26:50
+ return [Math.max(0,Math.min(640-width,x-width/2)),y<30?y+13:y-30,width]
+}
+function draw(){
+ const next=nextSlot(),p=points[selected],issue=problem()
+ el('remove').disabled=!p||!!drag
+ el('undo').disabled=!historyStack.length||!!drag
+ el('clear').disabled=!points.some(Boolean)||!!drag
+ el('save').disabled=next!==-1||!!issue||!!drag
+ el('warning').textContent=issue
+ el('flip').hidden=!localEditor||!orderWrong()||!points.slice(5).every(Boolean)
+ updatePreview(issue,next)
+ el('step').textContent=error?(en?'Check JPEG format, dimensions and 2 MiB limit.':'JPEG-Format, Größe und 2-MiB-Grenze prüfen.'):!image?(en?'Choose image':'Bild auswählen'):next===-1?(en?'Review all nine points':'Alle neun Punkte prüfen'):(en?'Next · ':'Weiter · ')+names(next)
+ el('selection').textContent=p?names(selected)+' · '+p[0]+' × '+p[1]+' px':''
+ ctx.clearRect(0,0,640,480)
+ if(image)ctx.drawImage(image,0,0)
+ slots.forEach((b,i)=>{
+  b.textContent=label(i)
+  b.classList.toggle("next",i===next&&!!image)
+  b.disabled=!image
+  b.title=names(i)
+  b.setAttribute('aria-label',(i+1)+' · '+names(i))
+  b.setAttribute('aria-pressed',String(i===selected))
+  b.classList.toggle('placed',!!points[i])
+ })
+ const order=points.map((_,i)=>i).filter(i=>points[i]&&i!==selected)
+ if(p)order.push(selected)
+ for(const i of order){
+  const [x,y]=points[i], active=i===selected
+  const color=active?'#fff':i<5?'#53ffab':'#ffe572'
+  ctx.beginPath();ctx.arc(x,y,active?11:9,0,Math.PI*2)
+  ctx.strokeStyle='#10212a';ctx.lineWidth=4;ctx.stroke()
+  ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke()
+  ctx.fillStyle=color;ctx.fillRect(x-1,y-1,3,3)
+  const [bx,by,width]=badge(points[i],i)
+  ctx.fillStyle=active?'#fff':'#10212a';ctx.fillRect(bx,by,width,17)
+  ctx.fillStyle=active?'#10212a':color;ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText(label(i),bx+width/2,by+13)
+ }
+ canvas.style.cursor=drag?'grabbing':!image||next===-1?'default':'crosshair'
+}
+el('language').onclick=()=>{en=!en;labels()}
+el('photo').onchange=async e=>{
+ const token=++version,file=e.target.files[0]
+ photoFile=null;image=null;points=Array(9).fill(null);selected=-1;drag=null;historyStack=[];error=false;draw()
+ if(!file)return
+ try{
+  if(file.type!=='image/jpeg'||file.size>2097152)throw Error()
+  const img=new Image(),url=URL.createObjectURL(file)
+  try{img.src=url;await img.decode()}finally{URL.revokeObjectURL(url)}
+  if(token!==version)return
+  if(img.naturalWidth!==640||img.naturalHeight!==480)throw Error()
+  photoFile=file;image=img
+ }catch{if(token===version)error=true}
+ draw()
+}
+// Snapshots are shallow because every edit replaces a coordinate pair.
+function snapshot(){return {points:points.slice(),selected}}
+function remember(before){
+ historyStack.push(before)
+ if(historyStack.length>100)historyStack.shift()
+}
+function restore(before){
+ points=before.points;selected=before.selected;draw()
+}
+function position(e){
+ const r=canvas.getBoundingClientRect()
+ return [(e.clientX-r.left)*640/r.width,(e.clientY-r.top)*480/r.height]
+}
+function bounded(x,y){
+ return [Math.max(0,Math.min(639,Math.round(x))),Math.max(0,Math.min(479,Math.round(y)))]
+}
+function hit([x,y],touch){
+ const radius=Math.min(24,Math.max(13,(touch?20:9)*640/canvas.getBoundingClientRect().width))
+ let nearest=-1,distance=radius
+ for(const [i,p] of points.entries()){
+  if(!p)continue
+  const d=Math.hypot(x-p[0],y-p[1])
+  if(d<distance||(i===selected&&d===distance)){distance=d;nearest=i}
+ }
+ if(nearest!==-1)return nearest
+ return points.findIndex((p,i)=>{
+  if(!p)return false
+  const [bx,by,width]=badge(p,i)
+  return x>=bx&&x<=bx+width&&y>=by&&y<=by+17
+ })
+}
+canvas.onpointerdown=e=>{
+ if(!image||drag||e.button!==0)return
+ const start=position(e),found=hit(start,e.pointerType==='touch')
+ const i=found<0?nextSlot():found
+ if(i<0)return
+ canvas.focus({preventScroll:true})
+ if(e.isTrusted)canvas.setPointerCapture(e.pointerId)
+ drag={id:e.pointerId,start,origin:points[i],before:snapshot()}
+ selected=i
+ if(!drag.origin)points[i]=bounded(...start)
+ draw()
+}
+function move(e){
+ const [x,y]=position(e)
+ if(!drag){
+  if(image)canvas.style.cursor=hit([x,y],false)>=0?'grab':nextSlot()>=0?'crosshair':'default'
+  return
+ }
+ if(e.pointerId!==drag.id)return
+ const {origin,start}=drag
+ points[selected]=origin?bounded(origin[0]+x-start[0],origin[1]+y-start[1]):bounded(x,y)
+ draw()
+}
+canvas.onpointermove=move
+canvas.onpointerup=e=>{
+ if(!drag||drag.id!==e.pointerId)return
+ move(e)
+ const {before,origin}=drag
+ drag=null
+ if(!origin||origin.some((v,i)=>v!==points[selected][i]))remember(before)
+ draw()
+}
+function cancel(){
+ if(!drag)return
+ const {before,id}=drag
+ drag=null
+ if(canvas.hasPointerCapture(id))canvas.releasePointerCapture(id)
+ restore(before)
+}
+canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(drag?.id===e.pointerId)cancel()}
+el('remove').onclick=()=>{
+ if(!points[selected]||drag)return
+ remember(snapshot());points[selected]=null;draw()
+}
+el('clear').onclick=()=>{
+ if(drag||!points.some(Boolean))return
+ remember(snapshot());points.fill(null);selected=-1;draw()
+}
+el('undo').onclick=()=>{if(!drag&&historyStack.length)restore(historyStack.pop())}
+document.addEventListener('keydown',e=>{
+ if(!image||e.target.tagName==='INPUT')return
+ if(e.key==='Escape'){cancel();return}
+ if(drag)return
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){
+  e.preventDefault();el('undo').click();return
+ }
+ const p=points[selected]
+ if(!p)return
+ if(e.key==='Delete'||e.key==='Backspace'){
+  e.preventDefault();el('remove').click();return
+ }
+ const step={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]
+ if(!step||e.altKey||e.ctrlKey||e.metaKey)return
+ e.preventDefault()
+ remember(snapshot());points[selected]=bounded(p[0]+step[0],p[1]+step[1]);draw()
+})
+function sketch(){return {layout:'raw_640x480_v1',image_size:[640,480],wheels:points.slice(0,5),dials:points.slice(5)}}
+function download(data,name){
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
+ link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)
+}
+el('save').onclick=()=>{if(!el('save').disabled)download(sketch(),'meter-layout.json')}
+el('saveProfile').onclick=()=>{
+ if(!el('saveProfile').disabled&&output?.profile)download(output.profile,'m100-testprofil.json')
+}
+el('checked').onchange=()=>{el('saveProfile').disabled=!output?.profile||!el('checked').checked}
+el('flip').onclick=()=>{
+ if(drag||!points.slice(5).every(Boolean))return
+ remember(snapshot());points=points.slice(0,5).concat(points.slice(5).reverse())
+ selected=-1;draw()
+}
+const messages={
+ offline:['Für die M100-Auswertung das Werkzeug mit tools/preview.py starten und das Foto dort öffnen.','For M100 recognition start tools/preview.py and open the photo there.'],
+ empty:['Nach dem neunten Punkt erscheinen hier die Ablesung und das Kontrollbild.','After the ninth point the reading and annotated image appear here.'],
+ invalid:['Bitte die markierten Positionen prüfen.','Check the marked positions.'],
+ pending:['Bild wird ausgewertet …','Processing image …'],
+ candidate:['Grüne Rahmen zeigen die Ziffern, blaue Linien die erkannten Zeiger.','Green boxes mark digits and blue lines mark the detected pointers.'],
+ fine_dial_boundary:['Zehntelliter unsicher. Nur den angezeigten Literstand prüfen.','Tenths uncertain. Verify only the displayed whole litres.'],
+ litre_boundary:['Die Literstelle ist unsicher. Prüfe sie nach etwas Wasserverbrauch mit einem neuen Foto.','Whole litres are uncertain. Take another photo after some water use.'],
+ ambiguous:['Grenzstellung am kleinsten Zeiger. Mit einem anderen Foto prüfen.','The finest pointer is on a boundary. Check another photo.'],
+ dark:['Bild zu dunkel. Bitte ein beleuchtetes Foto wählen.','Image too dark. Choose a well-lit photo.'],
+ no_geometry:['Die vier Zeigerachsen wurden nicht erkannt. Mittelpunkte und Montage prüfen.','Could not match the four pivots. Check centres and mount.'],
+ dial_mismatch:['Die Zeiger passen nicht zusammen. Zuordnung und Drehpunkte prüfen.','Inconsistent dials. Check their order and centres.'],
+ pointer_uncertain:['Zeiger unsicher. Prüfe die Drehpunkte am gelben Kreis.','Uncertain pointer. Check the pivots in the yellow circles.'],
+ digit_uncertain:['Ziffer unsicher. Prüfe den roten Rahmen und die Rollenmitte.','Uncertain digit. Check the red box and wheel centre.'],
+ bounds:['Prüfe die neun Markierungen. Liegen sie zu weit auseinander, richte die Kamera mittig aus und vergrößere den Abstand zum Zähler.','Check all nine marks. If they are too far apart, centre the camera and move it farther from the meter.'],
+ invalid_image:['Ungültiges JPEG. Anderes Foto auswählen.','Invalid JPEG. Choose another photo.'],
+ unavailable:['Lokale Auswertung nicht erreichbar. Werkzeug neu starten und erneut prüfen.','Local preview unavailable. Restart the tool and try again.']
+}
+function showResult(){
+ const status=output?.reason||phase
+ const msg=status==='fine_dial_boundary'&&output?.litres==null?'ambiguous':status
+ el('state').textContent=(messages[msg]||messages.invalid)[en?1:0]
+ const digits=output?.exact?4:3
+ el('value').textContent=output?.litres==null?'—':Number(output.exact??output.litres/1000).toLocaleString(en?'en-US':'de-DE',{minimumFractionDigits:digits,maximumFractionDigits:digits,useGrouping:false})+' m³'
+ el('launch').hidden=localEditor
+ el('launch').hash=en?'en':''
+ el('retry').hidden=status!=='unavailable'
+ el('checked').disabled=!output?.profile
+ el('checked').onchange()
+}
+function updatePreview(issue,next){
+ let key=JSON.stringify([version,points])
+ if(!localEditor)key='offline'
+ else if(drag||!photoFile||next!==-1)key='empty'
+ else if(issue)key='invalid'
+ if(previewKey===key){showResult();return}
+ previewKey=key
+ clearTimeout(previewTimer)
+ request?.abort()
+ request=null;output=null
+ el('checked').checked=false
+ el('control').hidden=true
+ el('control').removeAttribute('src')
+ phase=key.startsWith('[')?'pending':key
+ showResult()
+ if(phase==='pending')previewTimer=setTimeout(evaluate,220)
+}
+async function evaluate(retries=2){
+ const controller=request=new AbortController()
+ const timeout=setTimeout(()=>controller.abort(),10000)
+ try{
+  const response=await fetch('/preview',{method:'POST',headers:{'Content-Type':'image/jpeg','X-Points':JSON.stringify(points)},body:photoFile,signal:controller.signal})
+  if(controller!==request)return
+  if(response.status===429&&retries){
+   previewTimer=setTimeout(()=>evaluate(retries-1),350)
+   return
+  }
+  if(response.status===422){phase='bounds';return}
+  if(!response.ok)throw Error()
+  const data=await response.json()
+  if(controller!==request)return
+  if(data.overlay){
+   const img=el('control')
+   img.src='data:image/png;base64,'+data.overlay
+   await img.decode()
+   if(controller!==request)return
+   img.hidden=false
+  }
+  output=data
+ }catch{if(controller===request)phase='unavailable'}
+ finally{
+  clearTimeout(timeout)
+  if(controller===request){request=null;showResult()}
+ }
+}
+el('retry').onclick=()=>{previewKey='';draw()}
+labels()
+</script></html>

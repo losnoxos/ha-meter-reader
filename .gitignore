@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.zip
+.venv/
+.ruff_cache/
+.pytest_cache/
+.env
+secrets.yaml
+.esphome/
+*.bin
+meter-layout.json
+m100-testprofil.json
+*.jpg
+*.jpeg
+/dist/

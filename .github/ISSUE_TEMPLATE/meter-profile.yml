@@ -1,0 +1,33 @@
+name: Zählermodell vorschlagen / Suggest a meter
+description: Erst das Modell beschreiben, keine Fotos hochladen. Describe the model without photos.
+title: "[Meter] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Keine Fotos, Seriennummern, Adressen oder Zugangsdaten.** Diese Anfrage kann öffentlich werden.
+        **No photos, serial numbers, addresses or credentials.** This request may become public.
+  - type: input
+    id: model
+    attributes:
+      label: Hersteller und Modell / Make and model
+    validations:
+      required: true
+  - type: textarea
+    id: layout
+    attributes:
+      label: Aufbau / Layout
+      description: Anzahl und Farbe der Rollen, Zeiger, Einheiten und Drehrichtung / Wheel count and colour, pointers, units and direction
+    validations:
+      required: true
+  - type: input
+    id: camera
+    attributes:
+      label: Kameramodell und Bildgröße / Camera model and resolution
+  - type: checkboxes
+    id: samples
+    attributes:
+      label: Freiwillig / Optional
+      options:
+        - label: Ich könnte vor Ort testen / I could test locally
+        - label: Ich könnte bereinigte Beispiele vorbereiten / I could prepare redacted samples

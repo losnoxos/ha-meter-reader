@@ -1,0 +1,320 @@
+{
+  "title": "Meter Reader",
+  "config": {
+    "step": {
+      "user": {
+        "title": "1 von 4 · Kamera auswählen",
+        "description": "Wähle die Kamera deiner Wasseruhr aus. Nach dem Bestätigen öffnet Home Assistant die Kalibrierung. Lass erst nach dem ersten Foto etwa einen Liter Wasser durch den Zähler laufen. Du hast dafür 15 Minuten Zeit.",
+        "data": {
+          "name": "Zählername",
+          "camera": "Kamera",
+          "profile": "Zählerprofil"
+        }
+      },
+      "calibration": {
+        "title": "2 von 4 · Zähler kalibrieren",
+        "description": "**2 von 4 · Zähler kalibrieren**\n\nDer Assistent läuft in deinem Home Assistant. Falls er sich nicht automatisch öffnet, drücke unten auf die Schaltfläche. Lass diesen Dialog offen.\n\nMarkiere im ersten Foto die Rollen und Zeiger. Entnimm dann etwa einen Liter Wasser und prüfe das zweite Foto. Drücke **Zählerstand setzen**. Danach geht es hier automatisch weiter."
+      },
+      "finish": {
+        "title": "3 von 4 · Ablesung planen",
+        "description": "Startwert **{whole},{fraction} m³** aus der Gegenprobe. Die erste Differenz folgt mit der nächsten gültigen Ablesung. Pausiere andere Aufnahmepläne.",
+        "data": {
+          "automatic": "Automatisch ablesen",
+          "minutes": "Intervall in Minuten",
+          "periods": "Verbrauchssensoren"
+        }
+      },
+      "summary": {
+        "title": "4 von 4 · Angaben prüfen",
+        "description": "**{name}**\n\nKamera · {camera}\n\nStartwert · **{whole},{fraction} m³**\n\nAutomatik in Minuten · {minutes} (— bedeutet aus)\n\nAusgewählte Zeiträume · {count}\n\nBei eingeschalteter Automatik startet die erste Ablesung nach dem gewählten Intervall."
+      }
+    },
+    "error": {
+      "missing_camera": "Wähle eine aktivierte, registrierte Kamera.",
+      "empty_name": "Gib einen Zählernamen ein.",
+      "whole_minutes": "Gib eine ganze Zahl zwischen 1 und 1440 Minuten ein."
+    },
+    "abort": {
+      "already_configured": "Diese Kamera gehört bereits zu einem Zähler. Öffne Meter Reader unter Geräte & Dienste. Fehlt der Eintrag, blende die deaktivierten Integrationen ein und aktiviere ihn wieder.",
+      "setup_failed": "Der Assistent konnte nicht geladen werden.",
+      "editor_conflict": "Der Pfad /meter-reader ist bereits belegt. Prüfe, ob ein Dashboard diesen Pfad verwendet.",
+      "missing_url": "Die lokale Adresse von Home Assistant fehlt. Prüfe sie unter Einstellungen → System → Netzwerk.",
+      "missing_camera": "Wähle eine aktivierte, registrierte Kamera.",
+      "camera_busy": "Diese Kamera wird bereits eingerichtet. Schließe zuerst den anderen Dialog."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Meter Reader",
+        "menu_options": {
+          "schedule": "Ablesung planen",
+          "correct": "Zählerstand bestätigen oder korrigieren",
+          "calibrate": "Kalibrierungsassistent",
+          "test": "Diagnose und Funktionstest",
+          "periods": "Verbrauchssensoren",
+          "source": "Kamera und Profil",
+          "retention": "Bildaufbewahrung"
+        }
+      },
+      "schedule": {
+        "title": "Ablesung planen",
+        "description": "Die erste automatische Ablesung erfolgt nach dem gewählten Intervall. Schalte andere Aufnahmepläne für diese Kamera vorher aus.",
+        "data": {
+          "automatic": "Automatisch ablesen",
+          "minutes": "Intervall in Minuten"
+        }
+      },
+      "correct": {
+        "title": "Zählerstand bestätigen oder korrigieren",
+        "description": "Zu korrigierender Messzeitpunkt · {stamp}\n\nAktueller Stand – {current} m³\nUntergrenze für Korrekturen – {previous} m³\n\nLies den Stand an der Wasseruhr ab. Gib nur die ersten drei Nachkommastellen ein, zum Beispiel 333,362. Meter Reader übernimmt gültige Ablesungen automatisch. Eine Korrektur ersetzt den letzten Stand zum ursprünglichen Messzeitpunkt. Prüfe anschließend die gespeicherten Statistiken.",
+        "data": {
+          "reading": "Zählerstand in m³",
+          "confirm": "Ich habe den Stand an der Wasseruhr geprüft und möchte ihn übernehmen."
+        }
+      },
+      "calibrate": {
+        "title": "Kalibrierungsassistent",
+        "description": "{link_start}Kalibrierungsassistent öffnen{link_end} · Speichere Änderungen direkt im Assistenten. Lass diesen Dialog bis zum Speichern offen."
+      },
+      "source": {
+        "title": "Kamera und Profil",
+        "description": "Nur für denselben mechanischen Zähler. Die bisherige Zuordnung bleibt bis zum Speichern der neuen Kalibrierung aktiv.",
+        "data": {
+          "camera": "Kamera",
+          "profile": "Zählerprofil"
+        }
+      },
+      "periods": {
+        "title": "Verbrauchssensoren",
+        "description": "Die Woche beginnt montags. Entitäten, die du in Home Assistant deaktiviert hast, bleiben deaktiviert. Aktiviere sie bei Bedarf dort.",
+        "data": {
+          "periods": "Verbrauchssensoren"
+        }
+      },
+      "retention": {
+        "title": "Bildaufbewahrung",
+        "description": "Für Original, Kontrollbild und Kalibrierung im Arbeitsspeicher. Eine kürzere Frist verkürzt auch die Zeit für die Gegenprobe.",
+        "data": {
+          "retention": "Minuten"
+        }
+      },
+      "test": {
+        "title": "Diagnose und Funktionstest",
+        "description": "Letzter Zyklus · {attempts} Aufnahmeversuche. Bildspeicher · {size} KiB. Weitere Diagnosen findest du am Gerät. Bestätige für ein einzelnes Testfoto mit Licht. Der Test ändert weder Verbrauch noch Fehlerzähler."
+      }
+    },
+    "error": {
+      "changed": "Der Zähler ist beschäftigt oder die Angaben haben sich geändert. Prüfe sie erneut.",
+      "invalid": "Gib einen Wert zwischen 0 und 99999,999 m³ ohne Tausendertrennzeichen ein.",
+      "too_low": "Der Wert liegt unter der angezeigten Untergrenze.",
+      "confirm": "Bestätige, dass du den Stand geprüft hast.",
+      "whole_minutes": "Gib eine ganze Zahl zwischen 1 und 1440 Minuten ein.",
+      "missing_camera": "Wähle eine aktivierte, registrierte Kamera.",
+      "in_use": "Diese Kamera gehört bereits zu einem Zähler. Öffne Meter Reader unter Geräte & Dienste. Fehlt der Eintrag, blende die deaktivierten Integrationen ein und aktiviere ihn wieder.",
+      "retention": "Wähle 1 bis 15 ganze Minuten.",
+      "camera_busy": "Diese Kamera wird bereits eingerichtet. Schließe zuerst den anderen Dialog."
+    },
+    "abort": {
+      "editor_conflict": "Der Pfad /meter-reader ist bereits belegt. Prüfe, ob ein Dashboard diesen Pfad verwendet.",
+      "closed": "Der Zähler wurde entladen oder entfernt.",
+      "editor_busy": "Für diesen Zähler ist bereits eine Kalibrierung geöffnet. Schließe zuerst den anderen Dialog.",
+      "idle": "Noch keine Ablesung",
+      "reading": "Ablesung läuft",
+      "candidate": "Test erfolgreich. Die Markierungen liefern einen lesbaren Stand.",
+      "fine_dial_boundary": "Nur ganze Liter ablesbar",
+      "dark": "Bild zu dunkel",
+      "wrong_size": "Das Bild muss 640 × 480 Pixel groß sein.",
+      "invalid_image": "JPEG fehlt oder ist ungültig",
+      "no_geometry": "Zifferblatt nicht erkannt",
+      "dial_mismatch": "Zeiger passen nicht zusammen",
+      "digit_uncertain": "Ziffer unsicher",
+      "pointer_uncertain": "Zeiger unsicher",
+      "decrease": "Rückgang verworfen",
+      "jump": "Sprung verworfen",
+      "unconfirmed": "Literstand nicht bestätigt",
+      "camera_error": "Kein Kamerabild empfangen",
+      "processing_error": "Auswertung fehlgeschlagen",
+      "needs_calibration": "Kalibrierung erforderlich",
+      "repeated_image": "Identisches Foto – Aktualität unklar",
+      "litre_boundary": "Litergrenze unsicher – keine Ablesung",
+      "no_reading": "Drücke zuerst am Gerät auf Jetzt ablesen. Erst danach kannst du einen Stand korrigieren.",
+      "storage_error": "Speichern fehlgeschlagen. Prüfe den freien Speicherplatz.",
+      "meter_busy": "Ablesung, Kalibrierung oder Speicherung läuft. Versuche es danach erneut."
+    }
+  },
+  "selector": {
+    "profile": {
+      "options": {
+        "heitland_m100": "Heitland M100"
+      }
+    },
+    "periods": {
+      "options": {
+        "hour": "Verbrauch in der laufenden Stunde",
+        "day": "Verbrauch heute",
+        "yesterday": "Verbrauch gestern",
+        "week": "Verbrauch diese Woche",
+        "month": "Verbrauch diesen Monat",
+        "year": "Verbrauch dieses Jahr"
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "read": {
+        "name": "Jetzt ablesen"
+      }
+    },
+    "image": {
+      "raw": {
+        "name": "Originalbild"
+      },
+      "overlay": {
+        "name": "Kontrollbild"
+      }
+    },
+    "sensor": {
+      "value": {
+        "name": "Optisch erkannter Stand"
+      },
+      "status": {
+        "name": "Ablesestatus",
+        "state": {
+          "idle": "Noch keine Ablesung",
+          "reading": "Ablesung läuft",
+          "candidate": "Ablesung erfolgreich",
+          "fine_dial_boundary": "Nur ganze Liter ablesbar",
+          "dark": "Bild zu dunkel",
+          "wrong_size": "Das Bild muss 640 × 480 Pixel groß sein.",
+          "invalid_image": "JPEG fehlt oder ist ungültig",
+          "no_geometry": "Zifferblatt nicht erkannt",
+          "dial_mismatch": "Zeiger passen nicht zusammen",
+          "digit_uncertain": "Ziffer unsicher",
+          "pointer_uncertain": "Zeiger unsicher",
+          "decrease": "Rückgang verworfen",
+          "jump": "Sprung verworfen",
+          "unconfirmed": "Literstand nicht bestätigt",
+          "camera_error": "Kein Kamerabild empfangen",
+          "processing_error": "Auswertung fehlgeschlagen",
+          "needs_calibration": "Kalibrierung erforderlich",
+          "repeated_image": "Identisches Foto – Aktualität unklar",
+          "litre_boundary": "Litergrenze unsicher – keine Ablesung",
+          "storage_error": "Speichern fehlgeschlagen. Prüfe den freien Speicherplatz."
+        }
+      },
+      "last_success": {
+        "name": "Letzte gültige Ablesung"
+      },
+      "size": {
+        "name": "Bildspeicher"
+      },
+      "duration": {
+        "name": "Letzte Messung · Auswertung"
+      },
+      "attempts": {
+        "name": "Letzte Messung · Aufnahmen"
+      },
+      "total": {
+        "name": "Gesamtzählerstand"
+      },
+      "delta": {
+        "name": "Verbrauch seit letzter Ablesung"
+      },
+      "hour": {
+        "name": "Verbrauch in der laufenden Stunde"
+      },
+      "day": {
+        "name": "Verbrauch heute"
+      },
+      "week": {
+        "name": "Verbrauch diese Woche"
+      },
+      "month": {
+        "name": "Verbrauch diesen Monat"
+      },
+      "year": {
+        "name": "Verbrauch dieses Jahr"
+      },
+      "yesterday": {
+        "name": "Verbrauch gestern"
+      },
+      "day_start": {
+        "name": "Stand zu Tagesbeginn"
+      },
+      "base_time": {
+        "name": "Messzeit des Anfangsstands"
+      },
+      "start": {
+        "name": "Messbeginn"
+      },
+      "next_read": {
+        "name": "Nächste Ablesung"
+      },
+      "last_attempt": {
+        "name": "Letzter Versuch"
+      },
+      "cycles": {
+        "name": "Messungen heute"
+      },
+      "successes": {
+        "name": "Erfolgreich heute"
+      },
+      "failures": {
+        "name": "Fehlgeschlagen heute"
+      },
+      "rate": {
+        "name": "Erfolgsquote heute"
+      },
+      "streak": {
+        "name": "Fehler in Folge"
+      },
+      "last_error": {
+        "name": "Letzter Fehler",
+        "state": {
+          "idle": "Noch keine Ablesung",
+          "reading": "Ablesung läuft",
+          "candidate": "Ablesung erfolgreich",
+          "fine_dial_boundary": "Nur ganze Liter ablesbar",
+          "dark": "Bild zu dunkel",
+          "wrong_size": "Das Bild muss 640 × 480 Pixel groß sein.",
+          "invalid_image": "JPEG fehlt oder ist ungültig",
+          "no_geometry": "Zifferblatt nicht erkannt",
+          "dial_mismatch": "Zeiger passen nicht zusammen",
+          "digit_uncertain": "Ziffer unsicher",
+          "pointer_uncertain": "Zeiger unsicher",
+          "decrease": "Rückgang verworfen",
+          "jump": "Sprung verworfen",
+          "unconfirmed": "Literstand nicht bestätigt",
+          "camera_error": "Kein Kamerabild empfangen",
+          "processing_error": "Auswertung fehlgeschlagen",
+          "needs_calibration": "Kalibrierung erforderlich",
+          "repeated_image": "Identisches Foto – Aktualität unklar",
+          "litre_boundary": "Litergrenze unsicher – keine Ablesung",
+          "storage_error": "Speichern fehlgeschlagen. Prüfe den freien Speicherplatz."
+        }
+      },
+      "error_time": {
+        "name": "Zeitpunkt des letzten Fehlers"
+      },
+      "success_local": {
+        "name": "Letzter Erfolg"
+      }
+    },
+    "number": {
+      "minutes": {
+        "name": "Ableseintervall"
+      }
+    },
+    "switch": {
+      "automatic": {
+        "name": "Automatisch ablesen"
+      }
+    }
+  },
+  "exceptions": {
+    "whole_minutes": {
+      "message": "Gib eine ganze Zahl zwischen 1 und 1440 Minuten ein."
+    }
+  }
+}

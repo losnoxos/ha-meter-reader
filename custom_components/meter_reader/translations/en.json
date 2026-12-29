@@ -1,0 +1,320 @@
+{
+  "title": "Meter Reader",
+  "config": {
+    "step": {
+      "user": {
+        "title": "1 of 4 · Choose a camera",
+        "description": "Select the meter camera. Home Assistant will open calibration after you submit. Use about one litre of water only after the first photo. You have 15 minutes to complete the check.",
+        "data": {
+          "name": "Meter name",
+          "camera": "Camera",
+          "profile": "Meter profile"
+        }
+      },
+      "calibration": {
+        "title": "2 of 4 · Calibrate the meter",
+        "description": "**2 of 4 · Calibrate the meter**\n\nThe wizard runs in your Home Assistant. If it does not open automatically, use the button below. Keep this dialog open.\n\nMark the wheels and pointers in the first photo. Use about one litre of water and verify the second photo. Press **Set meter reading** to continue here automatically."
+      },
+      "finish": {
+        "title": "3 of 4 · Schedule readings",
+        "description": "Starting value **{whole}.{fraction} m³** from the second photo. The next accepted reading gives the first difference. Pause other schedules.",
+        "data": {
+          "automatic": "Read automatically",
+          "minutes": "Interval in minutes",
+          "periods": "Usage sensors"
+        }
+      },
+      "summary": {
+        "title": "4 of 4 · Review settings",
+        "description": "**{name}**\n\nCamera · {camera}\n\nStarting value · **{whole}.{fraction} m³**\n\nAutomatic interval in minutes · {minutes} (— means off)\n\nSelected periods · {count}\n\nIf enabled, the first scheduled reading follows after one interval."
+      }
+    },
+    "error": {
+      "missing_camera": "Select an enabled camera from the entity registry.",
+      "empty_name": "Enter a meter name.",
+      "whole_minutes": "Enter a whole number of minutes from 1 to 1440."
+    },
+    "abort": {
+      "already_configured": "This camera already belongs to a meter. Open Meter Reader under Devices & services. If the entry is missing, show disabled integrations and enable the entry again.",
+      "setup_failed": "Unable to load the wizard.",
+      "editor_conflict": "The path /meter-reader is already in use. Check whether a dashboard uses this path.",
+      "missing_url": "Check the local Home Assistant URL under Settings → System → Network.",
+      "missing_camera": "Select an enabled camera from the entity registry.",
+      "camera_busy": "This camera is being configured. Close the other dialog first."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Meter Reader",
+        "menu_options": {
+          "schedule": "Schedule readings",
+          "correct": "Confirm or correct the meter reading",
+          "calibrate": "Calibration wizard",
+          "test": "Diagnostics and function test",
+          "periods": "Usage sensors",
+          "source": "Camera and profile",
+          "retention": "Image retention"
+        }
+      },
+      "schedule": {
+        "title": "Schedule readings",
+        "description": "Automatic readings begin after one interval. Turn off other capture schedules for this camera first.",
+        "data": {
+          "automatic": "Read automatically",
+          "minutes": "Interval in minutes"
+        }
+      },
+      "correct": {
+        "title": "Confirm or correct the meter reading",
+        "description": "Original reading time · {stamp}\n\nCurrent reading – {current} m³\nMinimum correction – {previous} m³\n\nRead the physical meter and enter up to three decimal places, for example 333.362. Meter Reader applies valid readings automatically. Corrections replace the last reading at its original time. Check recorded statistics after a correction.",
+        "data": {
+          "reading": "Meter reading in m³",
+          "confirm": "Verified at the meter and ready to apply"
+        }
+      },
+      "calibrate": {
+        "title": "Calibration wizard",
+        "description": "{link_start}Open calibration wizard{link_end} · Save changes directly in the wizard. Keep this dialog open until you save."
+      },
+      "source": {
+        "title": "Camera and profile",
+        "description": "For the same physical meter only. Your existing source stays active until you save the new calibration.",
+        "data": {
+          "camera": "Camera",
+          "profile": "Meter profile"
+        }
+      },
+      "periods": {
+        "title": "Usage sensors",
+        "description": "Weeks start on Monday. Entities disabled in Home Assistant stay disabled. Enable those individually in Home Assistant.",
+        "data": {
+          "periods": "Usage sensors"
+        }
+      },
+      "retention": {
+        "title": "Image retention",
+        "description": "Applies to original, overlay and calibration in memory. A shorter lifetime also limits verification time.",
+        "data": {
+          "retention": "Minutes"
+        }
+      },
+      "test": {
+        "title": "Diagnostics and function test",
+        "description": "Last cycle · {attempts} attempts. Image memory · {size} KiB. See device for further diagnostics. Submit to request one illuminated test image. Usage and error counts stay unchanged."
+      }
+    },
+    "error": {
+      "changed": "The meter is busy or settings have changed. Check again.",
+      "invalid": "Enter 0 to 99999.999 m³ without grouping separators.",
+      "too_low": "Below the previous distinct reading.",
+      "confirm": "Confirm to apply.",
+      "whole_minutes": "Enter a whole number of minutes from 1 to 1440.",
+      "missing_camera": "Select an enabled camera from the entity registry.",
+      "in_use": "This camera already belongs to a meter. Open Meter Reader under Devices & services. If the entry is missing, show disabled integrations and enable the entry again.",
+      "retention": "Choose 1 to 15 whole minutes.",
+      "camera_busy": "This camera is being configured. Close the other dialog first."
+    },
+    "abort": {
+      "editor_conflict": "The path /meter-reader is already in use. Check whether a dashboard uses this path.",
+      "closed": "The meter was unloaded or removed.",
+      "editor_busy": "Calibration is already open for this meter. Close the other dialog first.",
+      "idle": "No reading yet",
+      "reading": "Reading",
+      "candidate": "Test passed. The calibration gives a readable value.",
+      "fine_dial_boundary": "Whole litres only",
+      "dark": "Image too dark",
+      "wrong_size": "Expected 640 × 480 pixels",
+      "invalid_image": "Missing or invalid JPEG",
+      "no_geometry": "Meter face not found",
+      "dial_mismatch": "Inconsistent dials",
+      "digit_uncertain": "Uncertain digit",
+      "pointer_uncertain": "Uncertain pointer",
+      "decrease": "Decrease rejected",
+      "jump": "Jump rejected",
+      "unconfirmed": "Whole litres unconfirmed",
+      "camera_error": "No camera image received",
+      "processing_error": "Processing failed",
+      "needs_calibration": "Calibration required",
+      "repeated_image": "Identical photo – freshness unknown",
+      "litre_boundary": "Uncertain whole-litre boundary – no reading",
+      "no_reading": "Press Read now on the device before correcting a reading.",
+      "storage_error": "Could not save. Check free disk space.",
+      "meter_busy": "Reading, calibration or storage in progress. Try again when finished."
+    }
+  },
+  "selector": {
+    "profile": {
+      "options": {
+        "heitland_m100": "Heitland M100"
+      }
+    },
+    "periods": {
+      "options": {
+        "hour": "Usage this hour",
+        "day": "Usage today",
+        "yesterday": "Usage yesterday",
+        "week": "Usage this week",
+        "month": "Usage this month",
+        "year": "Usage this year"
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "read": {
+        "name": "Read now"
+      }
+    },
+    "image": {
+      "raw": {
+        "name": "Original image"
+      },
+      "overlay": {
+        "name": "Annotated image"
+      }
+    },
+    "sensor": {
+      "value": {
+        "name": "Optical reading"
+      },
+      "status": {
+        "name": "Reading status",
+        "state": {
+          "idle": "No reading yet",
+          "reading": "Reading",
+          "candidate": "Reading accepted",
+          "fine_dial_boundary": "Whole litres only",
+          "dark": "Image too dark",
+          "wrong_size": "Expected 640 × 480 pixels",
+          "invalid_image": "Missing or invalid JPEG",
+          "no_geometry": "Meter face not found",
+          "dial_mismatch": "Inconsistent dials",
+          "digit_uncertain": "Uncertain digit",
+          "pointer_uncertain": "Uncertain pointer",
+          "decrease": "Decrease rejected",
+          "jump": "Jump rejected",
+          "unconfirmed": "Whole litres unconfirmed",
+          "camera_error": "No camera image received",
+          "processing_error": "Processing failed",
+          "needs_calibration": "Calibration required",
+          "repeated_image": "Identical photo – freshness unknown",
+          "litre_boundary": "Uncertain whole-litre boundary – no reading",
+          "storage_error": "Could not save. Check free disk space."
+        }
+      },
+      "last_success": {
+        "name": "Last successful reading"
+      },
+      "size": {
+        "name": "Image memory"
+      },
+      "duration": {
+        "name": "Last reading · Processing time"
+      },
+      "attempts": {
+        "name": "Last reading · Capture attempts"
+      },
+      "total": {
+        "name": "Total water meter reading"
+      },
+      "delta": {
+        "name": "Usage since last reading"
+      },
+      "hour": {
+        "name": "Usage this hour"
+      },
+      "day": {
+        "name": "Usage today"
+      },
+      "week": {
+        "name": "Usage this week"
+      },
+      "month": {
+        "name": "Usage this month"
+      },
+      "year": {
+        "name": "Usage this year"
+      },
+      "yesterday": {
+        "name": "Usage yesterday"
+      },
+      "day_start": {
+        "name": "Opening reading today"
+      },
+      "base_time": {
+        "name": "Opening reading time"
+      },
+      "start": {
+        "name": "Monitoring since"
+      },
+      "next_read": {
+        "name": "Next reading"
+      },
+      "last_attempt": {
+        "name": "Last attempt"
+      },
+      "cycles": {
+        "name": "Measurements today"
+      },
+      "successes": {
+        "name": "Successful today"
+      },
+      "failures": {
+        "name": "Failed today"
+      },
+      "rate": {
+        "name": "Success rate today"
+      },
+      "streak": {
+        "name": "Consecutive failures"
+      },
+      "last_error": {
+        "name": "Last error",
+        "state": {
+          "idle": "No reading yet",
+          "reading": "Reading",
+          "candidate": "Reading accepted",
+          "fine_dial_boundary": "Whole litres only",
+          "dark": "Image too dark",
+          "wrong_size": "Expected 640 × 480 pixels",
+          "invalid_image": "Missing or invalid JPEG",
+          "no_geometry": "Meter face not found",
+          "dial_mismatch": "Inconsistent dials",
+          "digit_uncertain": "Uncertain digit",
+          "pointer_uncertain": "Uncertain pointer",
+          "decrease": "Decrease rejected",
+          "jump": "Jump rejected",
+          "unconfirmed": "Whole litres unconfirmed",
+          "camera_error": "No camera image received",
+          "processing_error": "Processing failed",
+          "needs_calibration": "Calibration required",
+          "repeated_image": "Identical photo – freshness unknown",
+          "litre_boundary": "Uncertain whole-litre boundary – no reading",
+          "storage_error": "Could not save. Check free disk space."
+        }
+      },
+      "error_time": {
+        "name": "Last error time"
+      },
+      "success_local": {
+        "name": "Last success"
+      }
+    },
+    "number": {
+      "minutes": {
+        "name": "Reading interval"
+      }
+    },
+    "switch": {
+      "automatic": {
+        "name": "Read automatically"
+      }
+    }
+  },
+  "exceptions": {
+    "whole_minutes": {
+      "message": "Enter a whole number of minutes from 1 to 1440."
+    }
+  }
+}
