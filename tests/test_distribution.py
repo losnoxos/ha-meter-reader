@@ -104,7 +104,7 @@ class DistributionTest(unittest.TestCase):
         assert {"camera", "frontend", "http", "panel_custom", "websocket_api"} <= set(
             manifest["dependencies"]
         )
-        assert "numpy==2.3.2" in manifest["requirements"]
+        assert "numpy>=2.3.2" in manifest["requirements"]
 
     def test_editor_links(self):
         from homeassistant.helpers import config_validation as cv
